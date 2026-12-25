@@ -664,6 +664,16 @@ ImageId TextureCache::FindImage(ImageDesc& desc, bool exact_fmt) {
         }
     }
 
+    // Experimental: a depth-compare texture lookup must not receive a color image.
+    if (image_id && desc.type == BindingType::Texture && info.props.is_depth &&
+        !slot_images[image_id].info.props.is_depth) {
+        LOG_WARNING(Render_Vulkan, "DEPTHFIX: color image picked for depth texture at {:#x}",
+                    info.guest_address);
+        if (const auto depth_id = ResolveDepthOverlap(info, desc.type, image_id)) {
+            image_id = depth_id;
+        }
+    }
+
     if (image_id) {
         Image& image_resolved = slot_images[image_id];
         if (exact_fmt && info.pixel_format != image_resolved.info.pixel_format) {
