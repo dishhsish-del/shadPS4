@@ -120,6 +120,7 @@ public:
                    desc.post_op_dw1_mask == existing.post_op_dw1_mask;
         })};
         auto& image = image_resources[index];
+        image.is_depth |= desc.is_depth;
         image.is_atomic |= desc.is_atomic;
         image.is_written |= desc.is_written;
         return index;
