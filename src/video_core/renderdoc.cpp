@@ -124,6 +124,12 @@ void EndCapture() {
     }
 
     if (capture_state == CaptureState::InProgress) {
+        // Keep recording for several guest frames so the capture includes the game's draws.
+        static int guest_frames = 0;
+        if (++guest_frames < 6) {
+            return;
+        }
+        guest_frames = 0;
         rdoc_api->EndFrameCapture(nullptr, nullptr);
         capture_state = CaptureState::Idle;
     }
